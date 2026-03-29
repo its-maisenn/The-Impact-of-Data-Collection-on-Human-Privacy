@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Impact of Data Collection on Human Privacy</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black:#050508;--dark:#0a0a12;--dark2:#0f0f1a;
+    --accent:#1e54c8;--red:#c0182a;--red2:#e82535;
+    --gray:#1c1c2e;--gray2:#252538;--gray3:#383860;
+    --text:#d8daf0;--text2:#8890b8;--text3:#555880;--white:#f0f2ff;
+    --green:#3dd68c;--orange:#f5a623;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--text);font-family:'Poppins',sans-serif;overflow-x:hidden}
+  ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-track{background:var(--dark)}::-webkit-scrollbar-thumb{background:#1a3a8f;border-radius:3px}
+  h1,h2,h3,h4{font-family:'Montserrat',sans-serif}
+
+  /* NAV */
+  nav{position:fixed;top:0;width:100%;z-index:100;padding:14px 32px;display:flex;align-items:center;justify-content:space-between;background:rgba(5,5,8,.9);backdrop-filter:blur(16px);border-bottom:1px solid rgba(30,84,200,.15)}
+  .nav-logo{font-family:'Montserrat',sans-serif;font-weight:900;font-size:.95rem;color:var(--white);display:flex;align-items:center;gap:8px}
+  .nav-links{display:flex;gap:20px;align-items:center}
+  .nav-links a{color:var(--text2);text-decoration:none;font-size:.78rem;font-weight:500;letter-spacing:.04em;transition:color .2s}
+  .nav-links a:hover{color:var(--white)}
+  .nav-links a.news-link{color:var(--red2);border:1px solid rgba(232,37,53,.3);padding:5px 12px;border-radius:6px;font-weight:700}
+  .nav-links a.news-link:hover{background:rgba(232,37,53,.1);color:#fff}
+
+  /* TICKER */
+  .ticker-wrap{overflow:hidden;background:var(--red);padding:7px 0;margin-top:52px}
+  .ticker{display:flex;white-space:nowrap;animation:ticker 32s linear infinite}
+  .ticker span{padding:0 28px;font-size:.74rem;font-weight:600;letter-spacing:.05em;color:#fff}
+  @keyframes ticker{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+  /* HERO */
+  .hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px 20px;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 30%,rgba(14,31,77,.7) 0%,transparent 70%),radial-gradient(ellipse 40% 30% at 20% 80%,rgba(192,24,42,.1) 0%,transparent 60%)}
+  .hero-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(30,84,200,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(30,84,200,.04) 1px,transparent 1px);background-size:50px 50px}
+  .hero-scan{position:absolute;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:scan 4s linear infinite;z-index:1}
+  @keyframes scan{0%{top:-3px}100%{top:100%}}
+  .floaters{position:absolute;inset:0;pointer-events:none}
+  .floater{position:absolute;opacity:.07;animation:float 8s ease-in-out infinite;font-size:2rem}
+  .floater:nth-child(1){top:15%;left:8%;animation-delay:0s}.floater:nth-child(2){top:25%;right:10%;animation-delay:-2s;font-size:1.5rem}.floater:nth-child(3){top:65%;left:6%;animation-delay:-4s;font-size:1.3rem}.floater:nth-child(4){top:70%;right:8%;animation-delay:-1s}.floater:nth-child(5){top:45%;left:3%;animation-delay:-3s;font-size:1.2rem}.floater:nth-child(6){top:40%;right:4%;animation-delay:-5s;font-size:1.6rem}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-18px) rotate(6deg)}}
+  .hero-content{position:relative;z-index:2;max-width:900px}
+  .hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(192,24,42,.12);border:1px solid rgba(232,37,53,.3);padding:6px 16px;border-radius:20px;margin-bottom:28px;font-size:.74rem;font-weight:600;letter-spacing:.08em;color:var(--red2);animation:fadeInDown .8s ease both}
+  .hero h1{font-size:clamp(2rem,5vw,4rem);font-weight:900;line-height:1.12;margin-bottom:24px;color:var(--white);animation:fadeInUp .9s ease .15s both}
+  .hero h1 span{color:var(--red2)}
+  .hero p{font-size:clamp(.93rem,2vw,1.1rem);color:var(--text2);max-width:620px;margin:0 auto 34px;line-height:1.75;animation:fadeInUp .9s ease .3s both}
+  .hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;animation:fadeInUp .9s ease .45s both}
+  .btn-primary{background:var(--red);color:#fff;padding:12px 28px;border-radius:8px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:.86rem;letter-spacing:.04em;cursor:pointer;border:none;transition:all .25s;text-decoration:none;display:inline-block;box-shadow:0 0 22px rgba(232,37,53,.3)}
+  .btn-primary:hover{background:var(--red2);transform:translateY(-2px);box-shadow:0 6px 28px rgba(232,37,53,.45)}
+  .btn-outline{background:transparent;color:var(--text);padding:12px 28px;border-radius:8px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.86rem;letter-spacing:.04em;cursor:pointer;border:1px solid var(--gray3);transition:all .25s;text-decoration:none;display:inline-block}
+  .btn-outline:hover{border-color:var(--accent);color:var(--white);transform:translateY(-2px)}
+  .hero-stats{display:flex;gap:36px;justify-content:center;flex-wrap:wrap;margin-top:52px;animation:fadeInUp .9s ease .6s both}
+  .hero-stat{text-align:center}
+  .hero-stat-num{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.9rem;color:var(--white);display:block}
+  .hero-stat-num span{color:var(--red2)}
+  .hero-stat-label{font-size:.7rem;color:var(--text3);letter-spacing:.06em}
+  .hero-source{font-size:.58rem;color:var(--text3);opacity:.6;margin-top:2px}
+
+  /* SECTIONS */
+  section{padding:80px 20px;position:relative}
+  .section-inner{max-width:1100px;margin:0 auto}
+  .section-label{font-size:.68rem;letter-spacing:.14em;font-weight:700;color:var(--accent);text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+  .section-label::before{content:'';display:block;width:20px;height:2px;background:var(--accent)}
+  .section-title{font-size:clamp(1.65rem,3.2vw,2.5rem);font-weight:900;color:var(--white);margin-bottom:14px;line-height:1.2}
+  .section-title span{color:var(--red2)}
+  .section-sub{color:var(--text2);font-size:.97rem;max-width:560px;line-height:1.7;margin-bottom:44px}
+  .source-note{font-size:.63rem;color:var(--text3);display:inline-block;margin-top:6px;padding:2px 8px;background:rgba(30,84,200,.08);border:1px solid rgba(30,84,200,.18);border-radius:4px}
+
+  /* DATA */
+  #data{background:var(--dark)}
+  .data-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+  .data-card{background:var(--gray);border:1px solid var(--gray2);border-radius:14px;padding:24px 18px;transition:all .3s;position:relative;overflow:hidden}
+  .data-card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(30,84,200,.07),transparent);opacity:0;transition:opacity .3s}
+  .data-card:hover{border-color:var(--accent);transform:translateY(-4px);box-shadow:0 8px 28px rgba(30,84,200,.14)}
+  .data-card:hover::before{opacity:1}
+  .data-icon{font-size:1.8rem;margin-bottom:11px;display:block}
+  .data-card h3{font-size:.88rem;font-weight:700;color:var(--white);margin-bottom:5px}
+  .data-card p{font-size:.75rem;color:var(--text3);line-height:1.6}
+
+  /* EFFECTS */
+  #effects{background:var(--dark2)}
+  .effects-wrap{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  @media(max-width:760px){.effects-wrap{grid-template-columns:1fr}}
+  .effects-col-title{font-family:'Montserrat',sans-serif;font-weight:800;font-size:1rem;margin-bottom:16px;padding-bottom:10px;border-bottom:2px solid;display:flex;align-items:center;gap:10px}
+  .effects-col-title.pos{color:var(--green);border-color:rgba(61,214,140,.25)}
+  .effects-col-title.neg{color:var(--red2);border-color:rgba(232,37,53,.25)}
+  .effect-item{display:flex;align-items:flex-start;gap:12px;padding:12px 14px;border-radius:10px;margin-bottom:8px;background:var(--gray);border:1px solid var(--gray2);transition:all .25s}
+  .effect-item:hover{transform:translateX(4px)}
+  .effect-item.pos:hover{border-color:rgba(61,214,140,.3)}
+  .effect-item.neg{background:rgba(192,24,42,.07);border-color:rgba(192,24,42,.15)}
+  .effect-item.neg:hover{border-color:rgba(232,37,53,.4)}
+  .effect-icon{font-size:1.1rem;flex-shrink:0;margin-top:2px}
+  .effect-item h4{font-size:.83rem;font-weight:600;color:var(--white);margin-bottom:3px}
+  .effect-item p{font-size:.74rem;color:var(--text3);line-height:1.55}
+
+  /* EXAMPLES */
+  #examples{background:var(--dark)}
+  .examples-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+  .example-card{background:var(--gray);border:1px solid var(--gray2);border-radius:14px;padding:24px;position:relative;overflow:hidden;transition:all .3s}
+  .example-card::after{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+  .example-card.c1::after{background:linear-gradient(90deg,#1877f2,#0a5bc4)}
+  .example-card.c2::after{background:linear-gradient(90deg,#ff0050,#69c9d0)}
+  .example-card.c3::after{background:linear-gradient(90deg,#ea4335,#fbbc04)}
+  .example-card.c4::after{background:linear-gradient(90deg,var(--red),var(--red2))}
+  .example-card:hover{transform:translateY(-4px);border-color:var(--gray3);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .example-company{font-size:.68rem;letter-spacing:.1em;font-weight:700;color:var(--text3);margin-bottom:7px}
+  .example-card h3{font-size:.92rem;font-weight:700;color:var(--white);margin-bottom:8px}
+  .example-card p{font-size:.77rem;color:var(--text2);line-height:1.65}
+  .example-tag{display:inline-block;margin-top:10px;background:rgba(192,24,42,.15);border:1px solid rgba(232,37,53,.2);color:var(--red2);font-size:.65rem;font-weight:600;padding:3px 9px;border-radius:20px}
+
+  /* TIPS */
+  #tips{background:var(--dark2)}
+  .tips-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+  .tip-card{display:flex;align-items:flex-start;gap:14px;padding:18px 16px;background:var(--gray);border:1px solid var(--gray2);border-radius:12px;transition:all .3s}
+  .tip-card:hover{border-color:var(--accent);transform:translateY(-3px);background:var(--gray2)}
+  .tip-num{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.4rem;color:rgba(30,84,200,.3);flex-shrink:0;line-height:1}
+  .tip-card h4{font-size:.85rem;font-weight:700;color:var(--white);margin-bottom:4px}
+  .tip-card p{font-size:.75rem;color:var(--text3);line-height:1.6}
+
+  /* CHARTS */
+  #charts{background:var(--dark2)}
+  .charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  @media(max-width:700px){.charts-grid{grid-template-columns:1fr}}
+  .chart-card{background:var(--gray);border:1px solid var(--gray2);border-radius:16px;padding:24px}
+  .chart-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:.88rem;color:var(--white);margin-bottom:18px}
+  .chart-note{font-size:.63rem;color:var(--text3);margin-top:12px}
+  .bar-chart{display:flex;flex-direction:column;gap:10px}
+  .bar-row{display:flex;flex-direction:column;gap:4px}
+  .bar-label{font-size:.71rem;color:var(--text2);display:flex;justify-content:space-between}
+  .bar-track{background:var(--gray2);border-radius:4px;height:9px;overflow:hidden}
+  .bar-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.4,0,.2,1)}
+  .pie-container{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap}
+  .pie-legend{display:flex;flex-direction:column;gap:7px}
+  .pie-legend-item{display:flex;align-items:center;gap:8px;font-size:.74rem;color:var(--text2)}
+  .pie-legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+  /* ===== NEWS SECTION ===== */
+  #news{background:var(--dark)}
+  .news-filter{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:32px}
+  .filter-btn{padding:7px 16px;border-radius:6px;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.74rem;cursor:pointer;border:1px solid var(--gray3);background:transparent;color:var(--text2);transition:all .2s;letter-spacing:.04em}
+  .filter-btn:hover,.filter-btn.active{border-color:var(--accent);color:var(--white);background:rgba(30,84,200,.12)}
+  .filter-btn.active-red{border-color:var(--red2)!important;color:var(--red2)!important;background:rgba(232,37,53,.08)!important}
+  .news-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+  .news-card{background:var(--gray);border:1px solid var(--gray2);border-radius:14px;overflow:hidden;transition:all .3s;display:flex;flex-direction:column}
+  .news-card:hover{transform:translateY(-4px);border-color:var(--gray3);box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .news-card-top{padding:22px 22px 0;flex:1}
+  .news-meta{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+  .news-tag{font-size:.64rem;font-weight:700;letter-spacing:.06em;padding:3px 9px;border-radius:4px}
+  .tag-breach{background:rgba(232,37,53,.15);color:var(--red2);border:1px solid rgba(232,37,53,.25)}
+  .tag-fine{background:rgba(30,84,200,.15);color:#6b9aff;border:1px solid rgba(30,84,200,.25)}
+  .tag-leak{background:rgba(245,166,35,.12);color:var(--orange);border:1px solid rgba(245,166,35,.2)}
+  .tag-surveillance{background:rgba(155,89,182,.15);color:#c39bd3;border:1px solid rgba(155,89,182,.25)}
+  .tag-ransomware{background:rgba(232,37,53,.15);color:#ff6b6b;border:1px solid rgba(232,37,53,.2)}
+  .news-date{font-size:.64rem;color:var(--text3)}
+  .news-card h3{font-size:.92rem;font-weight:700;color:var(--white);margin-bottom:9px;line-height:1.4}
+  .news-card p{font-size:.78rem;color:var(--text2);line-height:1.65;margin-bottom:14px}
+  .news-highlights{list-style:none;margin-bottom:14px}
+  .news-highlights li{font-size:.75rem;color:var(--text3);line-height:1.6;padding-left:14px;position:relative;margin-bottom:4px}
+  .news-highlights li::before{content:'▸';position:absolute;left:0;color:var(--red2);font-size:.65rem;top:2px}
+  .news-card-bottom{padding:14px 22px;border-top:1px solid var(--gray2);display:flex;align-items:center;justify-content:space-between}
+  .news-source{font-size:.65rem;color:var(--text3)}
+  .news-impact{font-size:.65rem;font-weight:700;color:var(--red2)}
+  .news-card.featured{border-color:rgba(232,37,53,.3);background:rgba(192,24,42,.05)}
+  .news-card.featured .news-card-top{position:relative}
+  .featured-badge{position:absolute;top:0;right:22px;background:var(--red2);color:#fff;font-size:.6rem;font-weight:800;padding:2px 8px;border-radius:0 0 6px 6px;letter-spacing:.06em}
+
+  /* SURVEY */
+  #survey{background:var(--dark2)}
+  #survey-landing{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 20px}
+  .survey-landing-icon{font-size:3.5rem;margin-bottom:18px}
+  .survey-landing-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.4rem;color:var(--white);margin-bottom:12px}
+  .survey-landing-desc{color:var(--text2);max-width:480px;line-height:1.7;margin-bottom:24px;font-size:.88rem}
+  .community-stats{display:flex;gap:20px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+  .community-stat{background:var(--gray);border:1px solid var(--gray2);border-radius:12px;padding:14px 20px;text-align:center;min-width:120px}
+  .community-stat-num{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.6rem;color:var(--white);display:block}
+  .community-stat-label{font-size:.66rem;color:var(--text3);letter-spacing:.04em}
+  .landing-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+  #survey-quiz{display:none}
+  .survey-wrap{background:var(--gray);border:1px solid var(--gray2);border-radius:20px;padding:36px;max-width:780px;margin:0 auto}
+  .survey-progress-bar{background:var(--gray2);border-radius:4px;height:5px;margin-bottom:28px;overflow:hidden}
+  .survey-progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--red2));border-radius:4px;transition:width .4s ease}
+  .survey-q{display:none}
+  .survey-q.active{display:block;animation:fadeInUp .4s ease}
+  .survey-q-num{font-size:.7rem;color:var(--text3);font-weight:600;letter-spacing:.08em;margin-bottom:8px}
+  .survey-q-text{font-family:'Montserrat',sans-serif;font-weight:700;font-size:1.05rem;color:var(--white);margin-bottom:18px;line-height:1.4}
+  .options{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+  .option-btn{padding:11px 15px;background:var(--dark2);border:1px solid var(--gray3);border-radius:9px;color:var(--text);text-align:left;cursor:pointer;font-family:'Poppins',sans-serif;font-size:.83rem;transition:all .2s;display:flex;align-items:center;gap:10px}
+  .option-btn .opt-icon{font-size:.95rem;flex-shrink:0}
+  .option-btn:hover{border-color:var(--accent);background:rgba(30,84,200,.08);color:var(--white)}
+  .option-btn.selected{border-color:var(--accent);background:rgba(30,84,200,.15);color:var(--white)}
+  .opinion-box{width:100%;background:var(--dark2);border:1px solid var(--gray3);border-radius:9px;padding:10px 14px;color:var(--text);font-family:'Poppins',sans-serif;font-size:.81rem;resize:vertical;min-height:70px;margin-bottom:20px;transition:border-color .2s}
+  .opinion-box:focus{outline:none;border-color:var(--accent)}
+  .opinion-box::placeholder{color:var(--text3)}
+  .survey-nav{display:flex;justify-content:space-between;align-items:center}
+  .survey-nav button{padding:10px 22px;border-radius:8px;font-family:'Montserrat',sans-serif;font-weight:700;font-size:.81rem;cursor:pointer;border:none;transition:all .2s}
+  .btn-back{background:transparent;border:1px solid var(--gray3)!important;color:var(--text2)}
+  .btn-back:hover{color:var(--white)}
+  .btn-next{background:var(--accent);color:#fff}
+  .btn-next:hover{background:#1a3a8f;transform:translateY(-1px)}
+  .btn-submit{background:var(--red);color:#fff}
+  .btn-submit:hover{background:var(--red2);transform:translateY(-1px)}
+  .survey-q-count{font-size:.76rem;color:var(--text3)}
+  #survey-myresult{display:none}
+  .my-result-box{background:var(--gray);border:1px solid var(--gray2);border-radius:20px;padding:36px;max-width:780px;margin:0 auto;text-align:center;animation:fadeInUp .5s ease}
+  .result-icon{font-size:3.2rem;margin-bottom:13px;display:block}
+  .result-title{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.4rem;color:var(--white);margin-bottom:10px}
+  .result-desc{color:var(--text2);max-width:440px;margin:0 auto 20px;line-height:1.7;font-size:.86rem}
+  .result-score{font-family:'Montserrat',sans-serif;font-weight:900;font-size:2.6rem;display:block;margin-bottom:3px}
+  .result-score-label{font-size:.7rem;color:var(--text3)}
+  .result-action-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .see-all-btn{padding:9px 20px;background:rgba(30,84,200,.12);border:1px solid rgba(30,84,200,.3);color:var(--accent);border-radius:8px;cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.8rem;transition:all .2s}
+  .see-all-btn:hover{background:rgba(30,84,200,.22);color:var(--white)}
+  .retake-btn{padding:9px 20px;background:var(--gray2);border:1px solid var(--gray3);color:var(--text);border-radius:8px;cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.8rem;transition:all .2s}
+  .retake-btn:hover{border-color:var(--accent);color:var(--white)}
+  #survey-results{display:none}
+  .results-panel{max-width:920px;margin:0 auto}
+  .results-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+  .results-header h3{font-size:1.05rem;color:var(--white)}
+  .back-btn{padding:7px 16px;background:var(--gray2);border:1px solid var(--gray3);color:var(--text2);border-radius:8px;cursor:pointer;font-family:'Montserrat',sans-serif;font-weight:600;font-size:.76rem;transition:all .2s}
+  .back-btn:hover{border-color:var(--accent);color:var(--white)}
+  .agg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:11px;margin-bottom:28px}
+  .agg-card{background:var(--gray);border:1px solid var(--gray2);border-radius:12px;padding:16px;text-align:center}
+  .agg-num{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.8rem;display:block;margin-bottom:3px}
+  .agg-label{font-size:.66rem;color:var(--text3);letter-spacing:.04em}
+  .dist-section{margin-bottom:28px}
+  .dist-title{font-family:'Montserrat',sans-serif;font-weight:700;font-size:.88rem;color:var(--white);margin-bottom:12px}
+  .dist-row{display:flex;align-items:center;gap:11px;margin-bottom:8px}
+  .dist-label{font-size:.74rem;color:var(--text2);width:190px;flex-shrink:0}
+  .dist-track{flex:1;background:var(--gray2);border-radius:4px;height:10px;overflow:hidden}
+  .dist-fill{height:100%;border-radius:4px;transition:width 1s ease}
+  .dist-count{font-size:.72rem;color:var(--text3);width:34px;text-align:right;flex-shrink:0}
+  .responses-list{display:flex;flex-direction:column;gap:11px;max-height:480px;overflow-y:auto;padding-right:4px}
+  .responses-list::-webkit-scrollbar{width:4px}.responses-list::-webkit-scrollbar-thumb{background:var(--gray3);border-radius:2px}
+  .response-card{background:var(--gray);border:1px solid var(--gray2);border-radius:12px;padding:15px}
+  .response-top{display:flex;align-items:center;gap:9px;margin-bottom:9px;flex-wrap:wrap}
+  .score-badge{padding:3px 9px;border-radius:20px;font-size:.66rem;font-weight:700;font-family:'Montserrat',sans-serif}
+  .score-high{background:rgba(61,214,140,.15);color:var(--green);border:1px solid rgba(61,214,140,.3)}
+  .score-mid{background:rgba(245,166,35,.15);color:var(--orange);border:1px solid rgba(245,166,35,.3)}
+  .score-low{background:rgba(232,37,53,.15);color:var(--red2);border:1px solid rgba(232,37,53,.3)}
+  .response-time{font-size:.64rem;color:var(--text3);margin-left:auto}
+  .response-answers{display:flex;flex-direction:column;gap:5px}
+  .response-answer{font-size:.75rem;color:var(--text2)}
+  .response-answer strong{color:var(--text);font-weight:600}
+  .response-opinion{font-size:.72rem;color:var(--text3);font-style:italic;margin-top:3px;padding-left:9px;border-left:2px solid var(--gray3)}
+  .no-results-box{text-align:center;padding:36px}
+  .loading-msg{text-align:center;padding:28px;color:var(--text3);font-size:.86rem}
+
+  /* FOOTER */
+  footer{background:var(--dark);border-top:1px solid var(--gray2);padding:44px 20px 26px;text-align:center}
+  .footer-logo{font-family:'Montserrat',sans-serif;font-weight:900;font-size:1.05rem;color:var(--white);margin-bottom:14px;display:flex;align-items:center;gap:8px;justify-content:center}
+  .footer-msg{font-size:.88rem;color:var(--text2);max-width:500px;margin:0 auto 18px;line-height:1.8;font-style:italic}
+  .footer-msg strong{color:var(--red2);font-style:normal}
+  .footer-creators{font-size:.75rem;color:var(--text2);margin-bottom:12px;line-height:1.7}
+  .footer-creators strong{color:var(--white)}
+  .footer-copy{font-size:.68rem;color:var(--text3);letter-spacing:.04em}
+  .divider{width:100%;height:1px;background:linear-gradient(90deg,transparent,var(--gray3),transparent)}
+
+  @keyframes fadeInDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .reveal-delay-1{transition-delay:.1s}.reveal-delay-2{transition-delay:.2s}
+
+  @media(max-width:600px){nav{padding:12px 14px}.nav-links a:not(.news-link){display:none}.survey-wrap,.my-result-box{padding:20px 12px}}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">
+    <svg width="16" height="16" fill="none" stroke="#e82535" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    DataPrivacy
+  </div>
+  <div class="nav-links">
+    <a href="#data">Data</a>
+    <a href="#effects">Effects</a>
+    <a href="#examples">Cases</a>
+    <a href="#tips">Tips</a>
+    <a href="#survey">Survey</a>
+    <a href="#news" class="news-link">📰 News</a>
+  </div>
+</nav>
+
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>🔴 BREAKING · Persona leak exposes biometric surveillance ties to FinCEN — Feb 2026</span><span>•</span>
+    <span>TikTok fined €530M by Irish DPC for sending EU user data to China — May 2025</span><span>•</span>
+    <span>16 BILLION credentials leaked across 30 databases — Jun 2025</span><span>•</span>
+    <span>Change Healthcare breach: 192.7M Americans affected — largest healthcare breach ever</span><span>•</span>
+    <span>M&S ransomware attack: £300M lost profit, customer data stolen — Apr 2025</span><span>•</span>
+    <span>🔴 BREAKING · Persona leak exposes biometric surveillance ties to FinCEN — Feb 2026</span><span>•</span>
+    <span>TikTok fined €530M by Irish DPC for sending EU user data to China — May 2025</span><span>•</span>
+    <span>16 BILLION credentials leaked across 30 databases — Jun 2025</span><span>•</span>
+    <span>Change Healthcare breach: 192.7M Americans affected — largest healthcare breach ever</span><span>•</span>
+    <span>M&S ransomware attack: £300M lost profit, customer data stolen — Apr 2025</span><span>•</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div><div class="hero-grid"></div><div class="hero-scan"></div>
+  <div class="floaters"><span class="floater">🔒</span><span class="floater">👁</span><span class="floater">🛡</span><span class="floater">📷</span><span class="floater">⚠</span><span class="floater">🔐</span></div>
+  <div class="hero-content">
+    <div class="hero-badge">🔴 SURVEILLANCE IN PROGRESS</div>
+    <h1>The Impact of Data Collection<br>on <span>Human Privacy</span></h1>
+    <p>Every click, search, and tap you make is tracked. Companies, apps, and websites harvest personal data around the clock — often without your full knowledge or consent.</p>
+    <div class="hero-btns">
+      <a href="#data" class="btn-primary">🔍 Learn More</a>
+      <a href="#survey" class="btn-outline">📋 Take the Survey</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-stat-num">3.2<span>B</span></span><span class="hero-stat-label">RECORDS IN COMB BREACH</span><div class="hero-source">CyberNews, Feb 2021</div></div>
+      <div class="hero-stat"><span class="hero-stat-num">79<span>%</span></span><span class="hero-stat-label">SAY COMPANIES COLLECT TOO MUCH</span><div class="hero-source">Pew Research Center, 2023</div></div>
+      <div class="hero-stat"><span class="hero-stat-num">€1.2<span>B</span></span><span class="hero-stat-label">META GDPR FINE (EU, 2023)</span><div class="hero-source">Irish DPC / EU, May 2023</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- DATA TYPES -->
+<section id="data">
+  <div class="section-inner">
+    <div class="section-label">01 — WHAT THEY COLLECT</div>
+    <h2 class="section-title reveal">What Data Is <span>Collected?</span></h2>
+    <p class="section-sub reveal reveal-delay-1">From the moment you open an app to the second you close it, data is harvested across multiple dimensions of your digital life.</p>
+    <div class="data-grid">
+      <div class="data-card reveal"><span class="data-icon">👤</span><h3>Name & Identity</h3><p>Full name, usernames, and linked identifiers used to build a persistent cross-platform profile.</p></div>
+      <div class="data-card reveal reveal-delay-1"><span class="data-icon">📧</span><h3>Email Address</h3><p>Used for cross-platform tracking, ad targeting, and sale to third-party data brokers.</p></div>
+      <div class="data-card reveal reveal-delay-2"><span class="data-icon">🎂</span><h3>Age & Demographics</h3><p>Date of birth and demographic data used to segment and micro-target advertising campaigns.</p></div>
+      <div class="data-card reveal"><span class="data-icon">📍</span><h3>Location Data</h3><p>GPS coordinates, IP-based location, and movement patterns tracked in real time, 24/7.</p></div>
+      <div class="data-card reveal reveal-delay-1"><span class="data-icon">🔎</span><h3>Search History</h3><p>Every query reveals your interests, health concerns, financial state, and private thoughts.</p></div>
+      <div class="data-card reveal reveal-delay-2"><span class="data-icon">🛒</span><h3>Purchase History</h3><p>Shopping behavior used to predict future spending and model your lifestyle and habits.</p></div>
+      <div class="data-card reveal"><span class="data-icon">🍪</span><h3>Cookies & Trackers</h3><p>Invisible scripts that follow you across sites, building a comprehensive browsing fingerprint.</p></div>
+      <div class="data-card reveal reveal-delay-1"><span class="data-icon">📱</span><h3>Device Information</h3><p>Device ID, OS, battery level, and screen size — all combined into a unique digital identifier.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- CHARTS -->
+<section id="charts">
+  <div class="section-inner">
+    <div class="section-label">02 — VERIFIED RESEARCH DATA</div>
+    <h2 class="section-title reveal">What the <span>Research Shows</span></h2>
+    <p class="section-sub reveal reveal-delay-1">All statistics are sourced from verifiable research organizations, government agencies, and peer-reviewed studies.</p>
+    <div class="charts-grid">
+      <div class="chart-card reveal">
+        <div class="chart-title">📊 Public Attitudes Toward Data Privacy</div>
+        <div class="bar-chart">
+          <div class="bar-row"><div class="bar-label"><span>Feel companies collect too much data</span><span>79%</span></div><div class="bar-track"><div class="bar-fill" data-width="79" style="width:0;background:linear-gradient(90deg,#c0182a,#e82535)"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Don't understand how their data is used</span><span>81%</span></div><div class="bar-track"><div class="bar-fill" data-width="81" style="width:0;background:linear-gradient(90deg,#e82535,#ff6b6b)"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Have changed a privacy setting</span><span>48%</span></div><div class="bar-track"><div class="bar-fill" data-width="48" style="width:0;background:linear-gradient(90deg,#1e54c8,#3a7de8)"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Trust social media with their data</span><span>27%</span></div><div class="bar-track"><div class="bar-fill" data-width="27" style="width:0;background:linear-gradient(90deg,#3dd68c,#2bb57a)"></div></div></div>
+          <div class="bar-row"><div class="bar-label"><span>Want stricter government privacy laws</span><span>83%</span></div><div class="bar-track"><div class="bar-fill" data-width="83" style="width:0;background:linear-gradient(90deg,#1e54c8,#3a7de8)"></div></div></div>
+        </div>
+        <div class="chart-note">📎 Pew Research Center (2023) · KPMG Consumer Survey (2022) · Cisco Privacy Benchmark Study (2023)</div>
+      </div>
+      <div class="chart-card reveal reveal-delay-1">
+        <div class="chart-title">🥧 Data Types Users Are Most Concerned About</div>
+        <div class="pie-container">
+          <canvas id="pieChart" width="176" height="176"></canvas>
+          <div class="pie-legend">
+            <div class="pie-legend-item"><div class="pie-legend-dot" style="background:#e82535"></div>Location Data — 34%</div>
+            <div class="pie-legend-item"><div class="pie-legend-dot" style="background:#1e54c8"></div>Search History — 23%</div>
+            <div class="pie-legend-item"><div class="pie-legend-dot" style="background:#f5a623"></div>Financial Info — 22%</div>
+            <div class="pie-legend-item"><div class="pie-legend-dot" style="background:#3dd68c"></div>Personal ID — 13%</div>
+            <div class="pie-legend-item"><div class="pie-legend-dot" style="background:#9b59b6"></div>Health Data — 8%</div>
+          </div>
+        </div>
+        <div class="chart-note">📎 Pew Research Center — "Americans and Privacy" (2019, reaffirmed 2023)</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EFFECTS -->
+<section id="effects">
+  <div class="section-inner">
+    <div class="section-label">03 — IMPACT ANALYSIS</div>
+    <h2 class="section-title reveal">Positive & <span>Negative Effects</span></h2>
+    <p class="section-sub reveal reveal-delay-1">Data collection is a double-edged sword — it powers convenience while eroding the fundamental human right to privacy.</p>
+    <div class="effects-wrap">
+      <div class="reveal">
+        <div class="effects-col-title pos">✅ Positive Effects</div>
+        <div class="effect-item pos"><span class="effect-icon">🎯</span><div><h4>Personalized Recommendations</h4><p>Netflix, Spotify, and Amazon tailor content uniquely to your behavior and preferences.</p></div></div>
+        <div class="effect-item pos"><span class="effect-icon">⚡</span><div><h4>Better & Faster Services</h4><p>Autocomplete, predictive search, and smart suggestions are all powered by aggregated user data.</p></div></div>
+        <div class="effect-item pos"><span class="effect-icon">🚀</span><div><h4>Improved User Experience</h4><p>Apps learn your habits to streamline navigation and surface the most relevant features.</p></div></div>
+        <div class="effect-item pos"><span class="effect-icon">🔐</span><div><h4>Security & Fraud Prevention</h4><p>Behavioral analysis detects unusual account activity, protecting users from unauthorized access.</p></div></div>
+        <div class="effect-item pos"><span class="effect-icon">📢</span><div><h4>Relevant Advertisements</h4><p>Data targeting means users see products they may actually need rather than random ads.</p></div></div>
+      </div>
+      <div style="background:rgba(192,24,42,.06);border:1px solid rgba(192,24,42,.15);border-radius:16px;padding:20px" class="reveal reveal-delay-1">
+        <div class="effects-col-title neg">⚠️ Negative Effects on Privacy</div>
+        <div class="effect-item neg"><span class="effect-icon" style="color:#e82535">🕵</span><div><h4>Loss of Privacy</h4><p>Every action online is logged — your thoughts, fears, and desires stored in corporate databases.</p></div></div>
+        <div class="effect-item neg"><span class="effect-icon" style="color:#e82535">📡</span><div><h4>Tracking Without Permission</h4><p>Third-party trackers follow users across websites without explicit consent or awareness.</p></div></div>
+        <div class="effect-item neg"><span class="effect-icon" style="color:#e82535">💀</span><div><h4>Data Leaks & Breaches</h4><p>Billions of records are exposed annually when companies fail to properly secure user data.</p></div></div>
+        <div class="effect-item neg"><span class="effect-icon" style="color:#e82535">💻</span><div><h4>Hacking Risks</h4><p>Centralized data stores are prime targets for cybercriminals and state-sponsored hackers.</p></div></div>
+        <div class="effect-item neg"><span class="effect-icon" style="color:#e82535">💰</span><div><h4>Selling to Third Parties</h4><p>Your profile is packaged and sold to unknown advertisers, insurers, and political organizations.</p></div></div>
+        <div class="effect-item neg"><span class="effect-icon" style="color:#e82535">👁</span><div><h4>Constant Surveillance Feeling</h4><p>Users report anxiety and self-censorship caused by awareness of being permanently monitored.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXAMPLES -->
+<section id="examples">
+  <div class="section-inner">
+    <div class="section-label">04 — DOCUMENTED REAL-LIFE CASES</div>
+    <h2 class="section-title reveal">When Privacy <span>Failed</span></h2>
+    <p class="section-sub reveal reveal-delay-1">These are verified, documented cases where data collection directly harmed millions of real people.</p>
+    <div class="examples-grid">
+      <div class="example-card c1 reveal"><div class="example-company">FACEBOOK / META · 2018</div><h3>Cambridge Analytica Scandal</h3><p>87 million Facebook profiles were harvested without consent and used for targeted political ads during the 2016 US election. Meta was fined $5 billion by the FTC in 2019.</p><div><span class="source-note">📎 FTC.gov · US Senate Judiciary Committee (2018)</span></div><span class="example-tag">⚠ Political Manipulation</span></div>
+      <div class="example-card c2 reveal reveal-delay-1"><div class="example-company">TIKTOK · 2020–2023</div><h3>TikTok Privacy Violations</h3><p>TikTok accessed clipboard content without consent. The UK ICO fined TikTok £12.7M for unlawfully processing children's data in 2023. Multiple countries banned the app from government devices.</p><div><span class="source-note">📎 UK ICO Decision (Apr 2023) · US Senate Commerce Committee</span></div><span class="example-tag">⚠ Children's Data Misuse</span></div>
+      <div class="example-card c3 reveal reveal-delay-2"><div class="example-company">GOOGLE · 2018–2022</div><h3>Deceptive Location Tracking</h3><p>An AP investigation proved Google tracked location even after users disabled it. Google paid $391.5M to settle a 40-state lawsuit in November 2022.</p><div><span class="source-note">📎 Associated Press (Aug 2018) · State AG Settlement (Nov 2022)</span></div><span class="example-tag">⚠ Deceptive Practices</span></div>
+      <div class="example-card c4 reveal"><div class="example-company">MULTIPLE COMPANIES · ONGOING</div><h3>Major Data Breaches</h3><p>Yahoo (3B accounts, 2013), Equifax (147M records, 2017), LinkedIn (700M users, 2021). The 2021 COMB compilation exposed 3.2 billion credential pairs — the largest such compilation ever discovered.</p><div><span class="source-note">📎 CyberNews (Feb 2021) · FTC · HaveIBeenPwned</span></div><span class="example-tag">⚠ Mass Credential Exposure</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIPS -->
+<section id="tips">
+  <div class="section-inner">
+    <div class="section-label">05 — PROTECT YOURSELF</div>
+    <h2 class="section-title reveal">Tips to Protect <span>Your Privacy</span></h2>
+    <p class="section-sub reveal reveal-delay-1">These steps are recommended by the EFF, NIST, cybersecurity experts, and international privacy organizations.</p>
+    <div class="tips-grid">
+      <div class="tip-card reveal"><div class="tip-num">01</div><div><h4>🔑 Use Strong Passwords</h4><p>Create unique, long passwords for every account. Use a password manager (Bitwarden, 1Password) to generate and store them safely.</p></div></div>
+      <div class="tip-card reveal reveal-delay-1"><div class="tip-num">02</div><div><h4>🛡 Enable Two-Factor Authentication</h4><p>Add a verification step for all accounts. An authenticator app (Aegis, Google Authenticator) is safer than SMS codes.</p></div></div>
+      <div class="tip-card reveal reveal-delay-2"><div class="tip-num">03</div><div><h4>📍 Limit Location Access</h4><p>Review which apps have location permission. Set to "Only while using app" — or revoke access entirely where unnecessary.</p></div></div>
+      <div class="tip-card reveal"><div class="tip-num">04</div><div><h4>📋 Review Privacy Settings</h4><p>Spend 5 minutes in each major app's settings. Look for data sharing, ad tracking, and analytics toggles and disable them.</p></div></div>
+      <div class="tip-card reveal reveal-delay-1"><div class="tip-num">05</div><div><h4>🤐 Share Less Personal Info</h4><p>Think before you post. Avoid sharing your address, phone number, workplace, or daily routine publicly online.</p></div></div>
+      <div class="tip-card reveal reveal-delay-2"><div class="tip-num">06</div><div><h4>🍪 Block Trackers & Manage Cookies</h4><p>Install uBlock Origin, reject non-essential cookies, and clear browser cookies periodically. Use Firefox or Brave for better defaults.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== NEWS ===== -->
+<section id="news">
+  <div class="section-inner">
+    <div class="section-label">06 — LATEST PRIVACY NEWS</div>
+    <h2 class="section-title reveal">Privacy <span>In the News</span></h2>
+    <p class="section-sub reveal reveal-delay-1">Real, verified news stories about data breaches, regulatory fines, and surveillance incidents from 2024–2026.</p>
+
+    <div class="news-filter reveal">
+      <button class="filter-btn active" onclick="filterNews('all',this)">All</button>
+      <button class="filter-btn" onclick="filterNews('breach',this)">🔓 Breaches</button>
+      <button class="filter-btn" onclick="filterNews('fine',this)">⚖ Fines</button>
+      <button class="filter-btn" onclick="filterNews('leak',this)">💧 Leaks</button>
+      <button class="filter-btn" onclick="filterNews('surveillance',this)">👁 Surveillance</button>
+      <button class="filter-btn" onclick="filterNews('ransomware',this)">💀 Ransomware</button>
+    </div>
+
+    <div class="news-grid" id="newsGrid">
+
+      <!-- PERSONA / ROBLOX — FEATURED -->
+      <div class="news-card featured reveal" data-category="surveillance leak">
+        <div class="news-card-top">
+          <div class="featured-badge">🔴 LATEST · 2026</div>
+          <div class="news-meta" style="margin-top:18px">
+            <span class="news-tag tag-surveillance">SURVEILLANCE</span>
+            <span class="news-tag tag-leak">LEAK</span>
+            <span class="news-date">February 2026</span>
+          </div>
+          <h3>The Roblox & Persona Leak: From Age Verification to Global Surveillance</h3>
+          <p>In early 2026, critical source code from Persona — the identity verification partner for Roblox and Discord — was leaked online by a researcher known as "Celeste." The 53MB leak, found on a publicly accessible FedRAMP-authorized server, suggests that instead of simple age checks, user data is being cross-referenced with a massive surveillance network linked to U.S. federal agencies, including the Treasury's FinCEN.</p>
+          <ul class="news-highlights">
+            <li><strong>Biometric Hashing:</strong> Despite claims that "photos are deleted," the code reveals creation of permanent biometric "hashes" — digital fingerprints stored for long-term cross-platform tracking.</li>
+            <li><strong>Automated Reporting:</strong> The system runs over 260 automated checks and generates "Suspicious Activity Reports" (SARs) directly accessible by federal authorities.</li>
+            <li><strong>Code Names:</strong> Internal surveillance projects labeled "Project SHADOW" and "Project LEGION" were discovered, alongside links to Palantir (co-founded by Peter Thiel).</li>
+            <li><strong>Company Stance:</strong> Persona and Roblox maintain the breach occurred in a "testing environment" and that actual user images are deleted within 30 days per their privacy policies. Discord has since ended its Persona partnership.</li>
+          </ul>
+        </div>
+        <div class="news-card-bottom">
+          <span class="news-source">📎 Source: Researcher "Celeste" — FedRAMP Server Leak (Feb 2026)</span>
+          <span class="news-impact">🔴 CRITICAL</span>
+        </div>
+      </div>
+
+      <!-- TIKTOK €530M -->
+      <div class="news-card reveal reveal-delay-1" data-category="fine">
+        <div class="news-card-top">
+          <div class="news-meta">
+            <span class="news-tag tag-fine">GDPR FINE</span>
+            <span class="news-date">May 2, 2025</span>
+          </div>
+          <h3>TikTok Fined €530 Million for Sending EU User Data to China</h3>
+          <p>Ireland's Data Protection Commission (DPC) fined TikTok €530 million for transferring European user data to China without adequate legal safeguards. The fine — one of the largest ever under GDPR — includes €485M for unlawful data transfers and €45M for transparency violations. TikTok had initially told the DPC it did not store EEA data on Chinese servers, then in April 2025 admitted it had.</p>
+          <ul class="news-highlights">
+            <li>TikTok failed to verify that Chinese law offered protection equivalent to EU standards, under Chinese counter-espionage and anti-terrorism laws.</li>
+            <li>The DPC ordered compliance within 6 months or face a full suspension of data transfers to China.</li>
+            <li>TikTok is appealing the decision in Ireland's High Court; the court put the order on hold pending appeal.</li>
+          </ul>
+        </div>
+        <div class="news-card-bottom">
+          <span class="news-source">📎 Irish DPC Official Decision · EDPB · CNBC (May 2025)</span>
+          <span class="news-impact" style="color:#6b9aff">⚖ €530M FINE</span>
+        </div>
+      </div>
+
+      <!-- 16 BILLION CREDENTIALS -->
+      <div class="news-card reveal" data-category="leak breach">
+        <div class="news-card-top">
+          <div class="news-meta">
+            <span class="news-tag tag-leak">MEGA LEAK</span>
+            <span class="news-date">June 2025</span>
+          </div>
+          <h3>16 Billion Credentials Leaked — Largest Credential Dump in History</h3>
+          <p>Cybernews researchers discovered 30 exposed databases containing a total of 16 billion login credentials — covering Apple, Google, Facebook, GitHub, Telegram, VPNs, and government platforms. The leak, sourced from infostealer malware rather than a single corporate breach, was described as "a blueprint for mass exploitation."</p>
+          <ul class="news-highlights">
+            <li>The 16 billion records exceed twice the world's population, with significant overlap from multiple breaches over time.</li>
+            <li>Each dataset followed a URL + login + password structure, typical of infostealer malware (RedLine, Raccoon, Vidar).</li>
+            <li>Google, Apple, and Meta confirmed no centralized breach occurred — the data came from infected user devices.</li>
+            <li>Experts warn it enables credential stuffing, account takeover, and targeted phishing at unprecedented scale.</li>
+          </ul>
+        </div>
+        <div class="news-card-bottom">
+          <span class="news-source">📎 Cybernews Research · Malwarebytes · Axios (Jun 2025)</span>
+          <span class="news-impact">🔴 16B RECORDS</span>
+        </div>
+      </div>
+
+      <!-- CHANGE HEALTHCARE -->
+      <div class="news-card reveal reveal-delay-1" data-category="breach ransomware">
+        <div class="news-card-top">
+          <div class="news-meta">
+            <span class="news-tag tag-breach">HEALTHCARE BREACH</span>
+            <span class="news-tag tag-ransomware">RANSOMWARE</span>
+            <span class="news-date">Feb 2024 – Jan 2025</span>
+          </div>
+          <h3>Change Healthcare: Largest Healthcare Data Breach in US History</h3>
+          <p>A ransomware attack by the ALPHV/BlackCat group on UnitedHealth-owned Change Healthcare affected 192.7 million Americans — nearly two-thirds of the US population. The breach disrupted prescription processing, insurance claims, and healthcare payments across hundreds of thousands of US providers.</p>
+          <ul class="news-highlights">
+            <li>UnitedHealth paid a $22 million ransom; a second extortion group then also claimed to hold the stolen data.</li>
+            <li>Exposed data included medical records, insurance details, Social Security numbers, and financial information.</li>
+            <li>The attack caused widespread operational collapse — pharmacies and hospitals could not process claims for weeks.</li>
+            <li>As of July 2025, Change Healthcare notified the HHS of the final 192.7M figure — the largest healthcare breach ever recorded.</li>
+          </ul>
+        </div>
+        <div class="news-card-bottom">
+          <span class="news-source">📎 TechCrunch · HIPAA Journal · Nixon Peabody (Jan 2025)</span>
+          <span class="news-impact">🔴 192.7M AFFECTED</span>
+        </div>
+      </div>
+
+      <!-- M&S RANSOMWARE -->
+      <div class="news-card reveal" data-category="breach ransomware">
+        <div class="news-card-top">
+          <div class="news-meta">
+            <span class="news-tag tag-ransomware">RANSOMWARE</span>
+            <span class="news-tag tag-breach">DATA STOLEN</span>
+            <span class="news-date">April 2025</span>
+          </div>
+          <h3>Marks & Spencer Ransomware Attack: £300M Lost, Customer Data Stolen</h3>
+          <p>UK retail giant Marks & Spencer suffered a devastating ransomware attack by the Scattered Spider / DragonForce group in April 2025. Online orders were suspended for 46 days, costing an estimated £300 million in lost operating profit and wiping over £700 million off the company's market value.</p>
+          <ul class="news-highlights">
+            <li>Attack began via social engineering — hackers impersonated an M&S employee to trick a third-party provider into resetting credentials.</li>
+            <li>Customer names, dates of birth, home and email addresses, phone numbers, and order histories were stolen.</li>
+            <li>Payment details and passwords were not compromised, M&S confirmed.</li>
+            <li>Four suspects linked to Scattered Spider were arrested. M&S estimates £300M in lost profit for 2025/26.</li>
+          </ul>
+        </div>
+        <div class="news-card-bottom">
+          <span class="news-source">📎 TechCrunch · BlackFog · M&S Corporate Statement (May 2025)</span>
+          <span class="news-impact">🔴 £300M LOSS</span>
+        </div>
+      </div>
+
+      <!-- US DATA BREACHES RECORD -->
+      <div class="news-card reveal reveal-delay-1" data-category="breach">
+        <div class="news-card-top">
+          <div class="news-meta">
+            <span class="news-tag tag-breach">RECORD BREACH</span>
+            <span class="news-date">2025</span>
+          </div>
+          <h3>US Data Breaches Hit Record — 79% Rise in 5 Years</h3>
+          <p>The United States recorded 3,332 data breach incidents in 2024, reflecting a 79% increase over five years. Healthcare, finance, and education sectors remain the most targeted. The average cost of a data breach in the US reached $9.36 million — the highest globally, according to IBM's Cost of a Data Breach Report 2024.</p>
+          <ul class="news-highlights">
+            <li>Healthcare breaches alone exposed over 275 million records in 2024, driven largely by the Change Healthcare attack.</li>
+            <li>Ransomware was responsible for the majority of high-impact incidents, with average ransom demands exceeding $1.5M.</li>
+            <li>The Identity Theft Resource Center (ITRC) confirmed the 3,332 figure, noting a shift toward supply chain attacks.</li>
+          </ul>
+        </div>
+        <div class="news-card-bottom">
+          <span class="news-source">📎 ITRC Annual Data Breach Report · IBM Cost of a Data Breach 2024</span>
+          <span class="news-impact">🔴 3,332 BREACHES</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SURVEY -->
+<section id="survey">
+  <div class="section-inner">
+    <div class="section-label">07 — COMMUNITY SURVEY</div>
+    <h2 class="section-title reveal" style="text-align:center">Privacy <span>Survey</span></h2>
+    <p class="section-sub reveal reveal-delay-1" style="margin:0 auto 40px;text-align:center">Take the survey to discover your privacy score. Responses are saved anonymously and shared with every visitor — see how your views compare to the community.</p>
+
+    <div id="survey-landing" class="reveal reveal-delay-2">
+      <div class="survey-landing-icon">📋</div>
+      <div class="survey-landing-title">How Privacy-Conscious Are You?</div>
+      <div class="survey-landing-desc">Answer 6 questions about your data privacy habits. Your anonymous response is stored and visible to all visitors from any device.</div>
+      <div class="community-stats">
+        <div class="community-stat"><span class="community-stat-num" id="totalResponses">…</span><div class="community-stat-label">TOTAL RESPONSES</div></div>
+        <div class="community-stat"><span class="community-stat-num" id="avgScore">…</span><div class="community-stat-label">AVERAGE SCORE</div></div>
+        <div class="community-stat"><span class="community-stat-num" id="highPct">…</span><div class="community-stat-label">VERY CONSCIOUS</div></div>
+      </div>
+      <div class="landing-btns">
+        <button class="btn-primary" onclick="startSurvey()">📝 Take the Survey</button>
+        <button class="btn-outline" id="viewAllBtn" onclick="showAllResults()" style="display:none">📊 View All Results</button>
+      </div>
+    </div>
+
+    <div id="survey-quiz">
+      <div class="survey-wrap">
+        <div class="survey-progress-bar"><div class="survey-progress-fill" id="progressFill" style="width:0%"></div></div>
+        <div class="survey-q active" data-q="0">
+          <div class="survey-q-num">QUESTION 1 OF 6</div>
+          <div class="survey-q-text">Do you think companies collect too much data from their users?</div>
+          <div class="options">
+            <button class="option-btn" data-val="3" data-label="Yes, definitely — it's excessive and invasive"><span class="opt-icon">🔴</span>Yes, definitely — it's excessive and invasive</button>
+            <button class="option-btn" data-val="2" data-label="Somewhat — it depends on the company"><span class="opt-icon">🟡</span>Somewhat — it depends on the company</button>
+            <button class="option-btn" data-val="1" data-label="No — data collection improves services"><span class="opt-icon">🟢</span>No — data collection improves services</button>
+            <button class="option-btn" data-val="0" data-label="I haven't thought about it much"><span class="opt-icon">⚪</span>I haven't thought about it much</button>
+          </div>
+          <textarea class="opinion-box" placeholder="💬 Why do you think this? Share your opinion..."></textarea>
+          <div class="survey-nav"><div class="survey-q-count">1 / 6</div><button class="btn-next" onclick="nextQ()">Next →</button></div>
+        </div>
+        <div class="survey-q" data-q="1">
+          <div class="survey-q-num">QUESTION 2 OF 6</div>
+          <div class="survey-q-text">Have you ever accepted cookies without reading what you were agreeing to?</div>
+          <div class="options">
+            <button class="option-btn" data-val="0" data-label="Yes, always — I just click accept"><span class="opt-icon">✅</span>Yes, always — I just click accept</button>
+            <button class="option-btn" data-val="1" data-label="Sometimes I skim the options"><span class="opt-icon">🔍</span>Sometimes I skim the options</button>
+            <button class="option-btn" data-val="2" data-label="No — I always review cookie settings"><span class="opt-icon">🛡</span>No — I always review cookie settings</button>
+            <button class="option-btn" data-val="3" data-label="I use a browser extension to block them"><span class="opt-icon">❌</span>I use a browser extension to block them</button>
+          </div>
+          <textarea class="opinion-box" placeholder="💬 Explain your answer..."></textarea>
+          <div class="survey-nav"><button class="btn-back" onclick="prevQ()">← Back</button><div class="survey-q-count">2 / 6</div><button class="btn-next" onclick="nextQ()">Next →</button></div>
+        </div>
+        <div class="survey-q" data-q="2">
+          <div class="survey-q-num">QUESTION 3 OF 6</div>
+          <div class="survey-q-text">Do you trust social media apps with your personal information?</div>
+          <div class="options">
+            <button class="option-btn" data-val="3" data-label="No — I don't trust them at all"><span class="opt-icon">❌</span>No — I don't trust them at all</button>
+            <button class="option-btn" data-val="2" data-label="Somewhat — for basic info only"><span class="opt-icon">🟡</span>Somewhat — for basic info only</button>
+            <button class="option-btn" data-val="1" data-label="Yes — they're regulated enough"><span class="opt-icon">🟢</span>Yes — they're regulated enough</button>
+            <button class="option-btn" data-val="0" data-label="I'm not sure — I use them anyway"><span class="opt-icon">🤷</span>I'm not sure — I use them anyway</button>
+          </div>
+          <textarea class="opinion-box" placeholder="💬 What makes you trust or distrust social media?"></textarea>
+          <div class="survey-nav"><button class="btn-back" onclick="prevQ()">← Back</button><div class="survey-q-count">3 / 6</div><button class="btn-next" onclick="nextQ()">Next →</button></div>
+        </div>
+        <div class="survey-q" data-q="3">
+          <div class="survey-q-num">QUESTION 4 OF 6</div>
+          <div class="survey-q-text">Have you ever changed privacy settings on an app or website?</div>
+          <div class="options">
+            <button class="option-btn" data-val="3" data-label="Yes — I regularly review and update them"><span class="opt-icon">✅</span>Yes — I regularly review and update them</button>
+            <button class="option-btn" data-val="2" data-label="Once or twice, after hearing about an issue"><span class="opt-icon">📱</span>Once or twice, after hearing about an issue</button>
+            <button class="option-btn" data-val="1" data-label="I want to, but don't know how"><span class="opt-icon">🤔</span>I want to, but don't know how</button>
+            <button class="option-btn" data-val="0" data-label="Never — I use default settings"><span class="opt-icon">❌</span>Never — I use default settings</button>
+          </div>
+          <textarea class="opinion-box" placeholder="💬 What motivated you — or what stopped you?"></textarea>
+          <div class="survey-nav"><button class="btn-back" onclick="prevQ()">← Back</button><div class="survey-q-count">4 / 6</div><button class="btn-next" onclick="nextQ()">Next →</button></div>
+        </div>
+        <div class="survey-q" data-q="4">
+          <div class="survey-q-num">QUESTION 5 OF 6</div>
+          <div class="survey-q-text">Would you give your personal data in exchange for a better user experience?</div>
+          <div class="options">
+            <button class="option-btn" data-val="3" data-label="Absolutely not — privacy comes first"><span class="opt-icon">❌</span>Absolutely not — privacy comes first</button>
+            <button class="option-btn" data-val="2" data-label="Only for truly essential services"><span class="opt-icon">🤔</span>Only for truly essential services</button>
+            <button class="option-btn" data-val="1" data-label="Maybe, if I knew exactly what was shared"><span class="opt-icon">🟡</span>Maybe, if I knew exactly what was shared</button>
+            <button class="option-btn" data-val="0" data-label="Yes — the trade-off seems worth it"><span class="opt-icon">✅</span>Yes — the trade-off seems worth it</button>
+          </div>
+          <textarea class="opinion-box" placeholder="💬 What would make this trade-off feel fair or unfair?"></textarea>
+          <div class="survey-nav"><button class="btn-back" onclick="prevQ()">← Back</button><div class="survey-q-count">5 / 6</div><button class="btn-next" onclick="nextQ()">Next →</button></div>
+        </div>
+        <div class="survey-q" data-q="5">
+          <div class="survey-q-num">QUESTION 6 OF 6</div>
+          <div class="survey-q-text">Do you think governments should create stricter privacy laws for tech companies?</div>
+          <div class="options">
+            <button class="option-btn" data-val="3" data-label="Yes — urgent regulation is needed now"><span class="opt-icon">⚖</span>Yes — urgent regulation is needed now</button>
+            <button class="option-btn" data-val="2" data-label="Yes, but only with proper enforcement"><span class="opt-icon">🏛</span>Yes, but only with proper enforcement</button>
+            <button class="option-btn" data-val="1" data-label="I'm not sure — there are trade-offs"><span class="opt-icon">🤷</span>I'm not sure — there are trade-offs</button>
+            <button class="option-btn" data-val="0" data-label="No — companies should self-regulate"><span class="opt-icon">🏢</span>No — companies should self-regulate</button>
+          </div>
+          <textarea class="opinion-box" placeholder="💬 What privacy laws or changes would you like to see?"></textarea>
+          <div class="survey-nav"><button class="btn-back" onclick="prevQ()">← Back</button><div class="survey-q-count">6 / 6</div><button class="btn-submit" onclick="submitSurvey()">See My Results 🔍</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="survey-myresult">
+      <div class="my-result-box">
+        <span class="result-icon" id="resultIcon"></span>
+        <div class="result-title" id="resultTitle"></div>
+        <p class="result-desc" id="resultDesc"></p>
+        <span class="result-score" id="resultScore"></span>
+        <span class="result-score-label">PRIVACY AWARENESS SCORE</span>
+        <div class="result-action-btns">
+          <button class="see-all-btn" onclick="showAllResults()">📊 View Community Results</button>
+          <button class="retake-btn" onclick="startSurvey()">🔄 Retake Survey</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="survey-results">
+      <div class="results-panel">
+        <div class="results-header">
+          <h3>📊 Community Survey Results</h3>
+          <button class="back-btn" onclick="backToLanding()">← Back</button>
+        </div>
+        <div id="results-content"><div class="loading-msg">Loading responses…</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">
+    <svg width="18" height="18" fill="none" stroke="#e82535" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+    DataPrivacy Awareness
+  </div>
+  <p class="footer-msg">"Technology makes life easier, but <strong>protecting privacy is becoming more important every day.</strong> Stay informed. Stay in control."</p>
+  <div class="divider" style="max-width:380px;margin:0 auto 16px"></div>
+  <div class="footer-creators">
+    This website was created by <strong>Mila Karataş</strong>, <strong>Melek Duru Ertürk</strong>,<br>
+    <strong>Zeynep Hatun Bal</strong>, and <strong>Arya Gökdere</strong><br>
+    — GCC Students from <strong>TED Diyarbakır College</strong> 🎓
+  </div>
+  <div class="divider" style="max-width:380px;margin:0 auto 14px"></div>
+  <div class="footer-copy">© 2025 DataPrivacy Project · Educational Purposes Only · Survey responses stored anonymously</div>
+</footer>
+
+<script>
+// ===== NEWS FILTER =====
+function filterNews(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('active','active-red'); });
+  btn.classList.add('active');
+  document.querySelectorAll('.news-card').forEach(card => {
+    if(cat === 'all') { card.style.display='flex'; return; }
+    const cats = card.dataset.category || '';
+    card.style.display = cats.includes(cat) ? 'flex' : 'none';
+  });
+}
+
+// ===== SURVEY =====
+const STORAGE_KEY = 'privacy-survey-v3';
+let currentQ = 0;
+const totalQ = 6;
+const answers = new Array(totalQ).fill(null);
+const answerLabels = new Array(totalQ).fill('');
+const opinions = new Array(totalQ).fill('');
+
+function showState(id) {
+  ['survey-landing','survey-quiz','survey-myresult','survey-results'].forEach(s => {
+    const el = document.getElementById(s);
+    if(el) el.style.display = 'none';
+  });
+  const t = document.getElementById(id);
+  if(t) t.style.display = id === 'survey-landing' ? 'flex' : 'block';
+}
+
+function startSurvey() {
+  currentQ = 0; answers.fill(null); answerLabels.fill(''); opinions.fill('');
+  document.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.opinion-box').forEach(t => t.value = '');
+  showState('survey-quiz'); showQ(0);
+}
+
+function showQ(idx) {
+  document.querySelectorAll('.survey-q').forEach(el => el.classList.remove('active'));
+  const q = document.querySelectorAll('.survey-q')[idx];
+  if(q) q.classList.add('active');
+  document.getElementById('progressFill').style.width = ((idx/totalQ)*100)+'%';
+}
+
+function nextQ(){ if(currentQ<totalQ-1){ currentQ++; showQ(currentQ); } }
+function prevQ(){ if(currentQ>0){ currentQ--; showQ(currentQ); } }
+
+document.querySelectorAll('.option-btn').forEach(btn => {
+  btn.addEventListener('click', function(){
+    const qEl = this.closest('.survey-q');
+    qEl.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+    this.classList.add('selected');
+    const qi = parseInt(qEl.dataset.q);
+    answers[qi] = parseInt(this.dataset.val);
+    answerLabels[qi] = this.dataset.label || this.textContent.trim();
+  });
+});
+document.querySelectorAll('.opinion-box').forEach((box,i) => {
+  box.addEventListener('input', function(){ opinions[i] = this.value; });
+});
+
+async function submitSurvey(){
+  const score = answers.reduce((s,v)=>s+(v!==null?v:0),0);
+  const pct = Math.round((score/(totalQ*3))*100);
+  document.getElementById('progressFill').style.width='100%';
+  let icon,title,desc,color;
+  if(pct>=70){icon='🛡';color='#3dd68c';title='You Are Very Privacy Conscious';desc='Excellent! You actively protect your personal information, understand the risks, and take meaningful steps to secure your digital life. Keep educating others!'}
+  else if(pct>=40){icon='🔒';color='#f5a623';title='You Are Somewhat Careful With Your Data';desc='You have reasonable awareness of privacy risks, but there are areas to improve. Small changes — like reviewing app permissions — can make a big difference!'}
+  else{icon='⚠️';color='#e82535';title='You May Be Sharing More Than You Realize';desc="Don't worry — awareness is the first step! Many people haven't considered how much data they share daily. Explore the tips section to start protecting yourself today."}
+  document.getElementById('resultIcon').textContent=icon;
+  document.getElementById('resultTitle').textContent=title;
+  document.getElementById('resultDesc').textContent=desc;
+  document.getElementById('resultScore').textContent=pct+'%';
+  document.getElementById('resultScore').style.color=color;
+  showState('survey-myresult');
+  const entry={ts:Date.now(),score:pct,cat:pct>=70?'high':pct>=40?'mid':'low',labels:answerLabels.slice(),opinions:opinions.map(o=>o.trim())};
+  try{
+    let data=[];
+    try{const r=await window.storage.get(STORAGE_KEY,true);data=JSON.parse(r.value);}catch(e){}
+    data.push(entry);
+    if(data.length>300)data=data.slice(-300);
+    await window.storage.set(STORAGE_KEY,JSON.stringify(data),true);
+  }catch(e){console.warn('Storage error:',e);}
+}
+
+async function loadLandingStats(){
+  let data=[];
+  try{const r=await window.storage.get(STORAGE_KEY,true);data=JSON.parse(r.value);}catch(e){}
+  document.getElementById('totalResponses').textContent=data.length||'0';
+  if(data.length>0){
+    const avg=Math.round(data.reduce((s,r)=>s+r.score,0)/data.length);
+    const hPct=Math.round((data.filter(r=>r.cat==='high').length/data.length)*100);
+    document.getElementById('avgScore').textContent=avg+'%';
+    document.getElementById('highPct').textContent=hPct+'%';
+    document.getElementById('viewAllBtn').style.display='inline-block';
+  } else { document.getElementById('avgScore').textContent='—'; document.getElementById('highPct').textContent='—'; }
+}
+
+async function showAllResults(){
+  showState('survey-results');
+  document.getElementById('results-content').innerHTML='<div class="loading-msg">Loading responses…</div>';
+  let data=[];
+  try{const r=await window.storage.get(STORAGE_KEY,true);data=JSON.parse(r.value);}catch(e){}
+  if(data.length===0){
+    document.getElementById('results-content').innerHTML=`<div class="no-results-box"><div style="font-size:2.5rem;margin-bottom:14px">📭</div><div style="color:var(--text2);font-size:.9rem;margin-bottom:18px">No responses yet. Be the first!</div><button class="btn-primary" onclick="startSurvey()">📝 Take the Survey</button></div>`;
+    return;
+  }
+  const high=data.filter(r=>r.cat==='high').length,mid=data.filter(r=>r.cat==='mid').length,low=data.filter(r=>r.cat==='low').length;
+  const avg=Math.round(data.reduce((s,r)=>s+r.score,0)/data.length);
+  document.getElementById('results-content').innerHTML=`
+    <div class="agg-grid">
+      <div class="agg-card"><span class="agg-num" style="color:var(--white)">${data.length}</span><div class="agg-label">TOTAL RESPONSES</div></div>
+      <div class="agg-card"><span class="agg-num" style="color:var(--orange)">${avg}%</span><div class="agg-label">AVERAGE SCORE</div></div>
+      <div class="agg-card"><span class="agg-num" style="color:var(--green)">${high}</span><div class="agg-label">VERY CONSCIOUS</div></div>
+      <div class="agg-card"><span class="agg-num" style="color:var(--red2)">${low}</span><div class="agg-label">NEEDS ATTENTION</div></div>
+    </div>
+    <div class="dist-section">
+      <div class="dist-title">Score Distribution</div>
+      <div class="dist-row"><div class="dist-label">🛡 Very Conscious (≥70%)</div><div class="dist-track"><div class="dist-fill" style="width:${Math.round((high/data.length)*100)}%;background:#3dd68c"></div></div><div class="dist-count">${high}</div></div>
+      <div class="dist-row"><div class="dist-label">🔒 Somewhat Careful (40–69%)</div><div class="dist-track"><div class="dist-fill" style="width:${Math.round((mid/data.length)*100)}%;background:#f5a623"></div></div><div class="dist-count">${mid}</div></div>
+      <div class="dist-row"><div class="dist-label">⚠ Needs Attention (&lt;40%)</div><div class="dist-track"><div class="dist-fill" style="width:${Math.round((low/data.length)*100)}%;background:#e82535"></div></div><div class="dist-count">${low}</div></div>
+    </div>
+    <div style="font-family:'Montserrat',sans-serif;font-weight:700;font-size:.9rem;color:var(--white);margin-bottom:12px">Recent Responses</div>
+    <div class="responses-list">${[...data].reverse().slice(0,50).map(r=>{
+      const bc=r.cat==='high'?'score-high':r.cat==='mid'?'score-mid':'score-low';
+      const bl=r.cat==='high'?'🛡 Very Conscious':r.cat==='mid'?'🔒 Somewhat Careful':'⚠ Needs Attention';
+      const dt=new Date(r.ts).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+      const aHtml=(r.labels||[]).map((l,i)=>{if(!l)return'';const op=(r.opinions||[])[i];return`<div class="response-answer"><strong>Q${i+1}:</strong> ${esc(l)}</div>${op?`<div class="response-opinion">"${esc(op)}"</div>`:''}`}).join('');
+      return`<div class="response-card"><div class="response-top"><span class="score-badge ${bc}">${bl}</span><span style="font-family:'Montserrat',sans-serif;font-weight:900;color:var(--white)">${r.score}%</span><span class="response-time">${dt}</span></div><div class="response-answers">${aHtml}</div></div>`;
+    }).join('')}</div>`;
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function backToLanding(){showState('survey-landing');loadLandingStats();}
+
+// ===== INIT =====
+window.addEventListener('load',()=>{
+  showState('survey-landing');
+  loadLandingStats();
+  drawPie();
+});
+
+// ===== SCROLL REVEAL =====
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+
+// ===== BAR CHART =====
+const bObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.querySelectorAll('.bar-fill').forEach(b=>{setTimeout(()=>{b.style.width=b.dataset.width+'%'},100);})}),{threshold:.3});
+document.querySelectorAll('.chart-card').forEach(el=>bObs.observe(el));
+
+// ===== PIE CHART =====
+function drawPie(){
+  const canvas=document.getElementById('pieChart');if(!canvas)return;
+  const ctx=canvas.getContext('2d');
+  const data=[34,23,22,13,8],colors=['#e82535','#1e54c8','#f5a623','#3dd68c','#9b59b6'];
+  const total=data.reduce((a,b)=>a+b,0),cx=88,cy=88,r=76;
+  const pObs=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){let p=0;(function draw(){ctx.clearRect(0,0,176,176);let sa=-Math.PI/2;data.forEach((v,i)=>{const s=(v/total)*2*Math.PI*Math.min(p,1);ctx.beginPath();ctx.moveTo(cx,cy);ctx.arc(cx,cy,r,sa,sa+s);ctx.fillStyle=colors[i];ctx.fill();sa+=s;});ctx.beginPath();ctx.arc(cx,cy,42,0,2*Math.PI);ctx.fillStyle='#1c1c2e';ctx.fill();ctx.fillStyle='#d8daf0';ctx.font='bold 12px Montserrat,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('Data',cx,cy-7);ctx.fillText('Types',cx,cy+8);if(p<1){p+=.025;requestAnimationFrame(draw);}})();pObs.unobserve(canvas);}})},{threshold:.3});
+  pObs.observe(canvas);
+}
+</script>
+</body>
+</html>
