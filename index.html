@@ -262,8 +262,7 @@
 
   @keyframes fadeInDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:translateY(0)}}
   @keyframes fadeInUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-  .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
-  .reveal.visible{opacity:1;transform:translateY(0)}
+  .reveal{opacity:1;transform:translateY(0)}
   .reveal-delay-1{transition-delay:.1s}.reveal-delay-2{transition-delay:.2s}
 
   @media(max-width:600px){nav{padding:12px 14px}.nav-links a:not(.news-link){display:none}.survey-wrap,.my-result-box{padding:20px 12px}}
@@ -735,11 +734,12 @@
   <div class="footer-copy">© 2025 DataPrivacy Project · Educational Purposes Only · Survey responses stored anonymously</div>
 </footer>
 
-<!-- Firebase CDN -->
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
-import { getFirestore, collection, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+<!-- Firebase CDN (compat) -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 
+<script>
+// ===== FIREBASE INIT =====
 const firebaseConfig = {
   apiKey: "AIzaSyDfGxK2YFf5Bxb2Wo1AEwnK9I1CG6rSFl0",
   authDomain: "dataprivacygcc.firebaseapp.com",
@@ -749,26 +749,22 @@ const firebaseConfig = {
   appId: "1:686954580945:web:ce8fa0e770cdca076aeef0",
   measurementId: "G-N1BS587CE9"
 };
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+let db = null;
+try {
+  firebase.initializeApp(firebaseConfig);
+  db = firebase.firestore();
+} catch(e) { console.warn('Firebase init failed:', e); }
 
 async function fbSave(entry) {
-  await addDoc(collection(db, 'survey_responses'), entry);
+  if(!db) return;
+  await db.collection('survey_responses').add(entry);
 }
-
 async function fbLoad() {
-  const q = query(collection(db, 'survey_responses'), orderBy('ts', 'desc'), limit(300));
-  const snap = await getDocs(q);
+  if(!db) return [];
+  const snap = await db.collection('survey_responses').orderBy('ts','desc').limit(300).get();
   return snap.docs.map(d => d.data());
 }
 
-window._fbSave = fbSave;
-window._fbLoad = fbLoad;
-window._fbReady = true;
-<\/script>
-
-<script>
 // ===== NEWS FILTER =====
 function filterNews(cat, btn) {
   document.querySelectorAll('.filter-btn').forEach(b => { b.classList.remove('active','active-red'); });
@@ -858,15 +854,15 @@ async function submitSurvey(){
   showState('survey-myresult');
   const entry={ts:Date.now(),score:pct,cat:pct>=70?'high':pct>=40?'mid':'low',labels:answerLabels.slice(),opinions:opinions.map(o=>o.trim())};
   try{
-    if(window._fbSave) await window._fbSave(entry);
-    else console.warn('Firebase not ready yet');
+    await fbSave(entry);
+    
   }catch(e){console.warn('Firebase save error:',e);}
 }
 
 async function loadLandingStats(){
   let data=[];
   try{
-    if(window._fbLoad) data=await window._fbLoad();
+    data=await fbLoad();
   }catch(e){console.warn('Firebase load error:',e);}
   document.getElementById('totalResponses').textContent=data.length||'0';
   if(data.length>0){
@@ -883,7 +879,7 @@ async function showAllResults(){
   document.getElementById('results-content').innerHTML='<div class="loading-msg">Loading responses…</div>';
   let data=[];
   try{
-    if(window._fbLoad) data=await window._fbLoad();
+    data=await fbLoad();
   }catch(e){console.warn('Firebase load error:',e);}
   if(data.length===0){
     document.getElementById('results-content').innerHTML=`<div class="no-results-box"><div style="font-size:2.5rem;margin-bottom:14px">📭</div><div style="color:var(--text2);font-size:.9rem;margin-bottom:18px">No responses yet. Be the first!</div><button class="btn-primary" onclick="startSurvey()">📝 Take the Survey</button></div>`;
@@ -924,9 +920,7 @@ window.addEventListener('load',()=>{
   drawPie();
 });
 
-// ===== SCROLL REVEAL =====
-const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.1});
-document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+// ===== SCROLL REVEAL (disabled - all visible by default) =====
 
 // ===== BAR CHART =====
 const bObs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.querySelectorAll('.bar-fill').forEach(b=>{setTimeout(()=>{b.style.width=b.dataset.width+'%'},100);})}),{threshold:.3});
