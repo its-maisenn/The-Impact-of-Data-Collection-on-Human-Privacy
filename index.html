@@ -735,6 +735,39 @@
   <div class="footer-copy">© 2025 DataPrivacy Project · Educational Purposes Only · Survey responses stored anonymously</div>
 </footer>
 
+<!-- Firebase CDN -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyDfGxK2YFf5Bxb2Wo1AEwnK9I1CG6rSFl0",
+  authDomain: "dataprivacygcc.firebaseapp.com",
+  projectId: "dataprivacygcc",
+  storageBucket: "dataprivacygcc.firebasestorage.app",
+  messagingSenderId: "686954580945",
+  appId: "1:686954580945:web:ce8fa0e770cdca076aeef0",
+  measurementId: "G-N1BS587CE9"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+
+async function fbSave(entry) {
+  await addDoc(collection(db, 'survey_responses'), entry);
+}
+
+async function fbLoad() {
+  const q = query(collection(db, 'survey_responses'), orderBy('ts', 'desc'), limit(300));
+  const snap = await getDocs(q);
+  return snap.docs.map(d => d.data());
+}
+
+window._fbSave = fbSave;
+window._fbLoad = fbLoad;
+window._fbReady = true;
+<\/script>
+
 <script>
 // ===== NEWS FILTER =====
 function filterNews(cat, btn) {
@@ -778,7 +811,15 @@ function showQ(idx) {
   document.getElementById('progressFill').style.width = ((idx/totalQ)*100)+'%';
 }
 
-function nextQ(){ if(currentQ<totalQ-1){ currentQ++; showQ(currentQ); } }
+function showWarning(msg) {
+  let w = document.getElementById('survey-warning');
+  if(!w){ w=document.createElement('div'); w.id='survey-warning'; w.style.cssText='background:rgba(232,37,53,.15);border:1px solid rgba(232,37,53,.4);color:#ff8090;border-radius:8px;padding:10px 14px;font-size:.8rem;margin-bottom:14px;display:flex;align-items:center;gap:8px;animation:fadeInUp .3s ease'; document.querySelector('.survey-q.active .survey-nav').before(w); } w.innerHTML='⚠️ '+msg; w.style.display='flex'; setTimeout(()=>{w.style.display='none';},3000);
+}
+
+function nextQ(){
+  if(answers[currentQ]===null){ showWarning('Please select an answer before continuing.'); return; }
+  if(currentQ<totalQ-1){ currentQ++; showQ(currentQ); }
+}
 function prevQ(){ if(currentQ>0){ currentQ--; showQ(currentQ); } }
 
 document.querySelectorAll('.option-btn').forEach(btn => {
@@ -796,6 +837,12 @@ document.querySelectorAll('.opinion-box').forEach((box,i) => {
 });
 
 async function submitSurvey(){
+  const unanswered = answers.findIndex(v => v === null);
+  if(unanswered !== -1){
+    currentQ = unanswered; showQ(unanswered);
+    showWarning('Please select an answer for this question before submitting.');
+    return;
+  }
   const score = answers.reduce((s,v)=>s+(v!==null?v:0),0);
   const pct = Math.round((score/(totalQ*3))*100);
   document.getElementById('progressFill').style.width='100%';
@@ -811,17 +858,16 @@ async function submitSurvey(){
   showState('survey-myresult');
   const entry={ts:Date.now(),score:pct,cat:pct>=70?'high':pct>=40?'mid':'low',labels:answerLabels.slice(),opinions:opinions.map(o=>o.trim())};
   try{
-    let data=[];
-    try{const r=await window.storage.get(STORAGE_KEY,true);data=JSON.parse(r.value);}catch(e){}
-    data.push(entry);
-    if(data.length>300)data=data.slice(-300);
-    await window.storage.set(STORAGE_KEY,JSON.stringify(data),true);
-  }catch(e){console.warn('Storage error:',e);}
+    if(window._fbSave) await window._fbSave(entry);
+    else console.warn('Firebase not ready yet');
+  }catch(e){console.warn('Firebase save error:',e);}
 }
 
 async function loadLandingStats(){
   let data=[];
-  try{const r=await window.storage.get(STORAGE_KEY,true);data=JSON.parse(r.value);}catch(e){}
+  try{
+    if(window._fbLoad) data=await window._fbLoad();
+  }catch(e){console.warn('Firebase load error:',e);}
   document.getElementById('totalResponses').textContent=data.length||'0';
   if(data.length>0){
     const avg=Math.round(data.reduce((s,r)=>s+r.score,0)/data.length);
@@ -836,7 +882,9 @@ async function showAllResults(){
   showState('survey-results');
   document.getElementById('results-content').innerHTML='<div class="loading-msg">Loading responses…</div>';
   let data=[];
-  try{const r=await window.storage.get(STORAGE_KEY,true);data=JSON.parse(r.value);}catch(e){}
+  try{
+    if(window._fbLoad) data=await window._fbLoad();
+  }catch(e){console.warn('Firebase load error:',e);}
   if(data.length===0){
     document.getElementById('results-content').innerHTML=`<div class="no-results-box"><div style="font-size:2.5rem;margin-bottom:14px">📭</div><div style="color:var(--text2);font-size:.9rem;margin-bottom:18px">No responses yet. Be the first!</div><button class="btn-primary" onclick="startSurvey()">📝 Take the Survey</button></div>`;
     return;
